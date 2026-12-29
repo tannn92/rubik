@@ -16,6 +16,23 @@ export function el<K extends keyof HTMLElementTagNameMap>(
   return node;
 }
 
+/** Hộp thoại hỏi lại trước khi bỏ 6 mặt đã chụp. */
+export function restartDialog(detail: string, onRestart: () => void): HTMLDialogElement {
+  const dialog = el(
+    'dialog',
+    {},
+    el('h2', {}, 'Chụp lại cả 6 mặt?'),
+    el('p', {}, detail),
+    el(
+      'div',
+      { class: 'actions' },
+      button('Hủy', 'btn secondary', () => dialog.close()),
+      button('Chụp lại khối', 'btn primary', onRestart),
+    ),
+  );
+  return dialog;
+}
+
 const TAP_LOCK_MS = 300;
 let lastTap = -Infinity;
 

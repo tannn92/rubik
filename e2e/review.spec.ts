@@ -45,6 +45,8 @@ test('khối đã giải sẵn', async ({ page }) => {
   await openWith(page, { state: SOLVED });
   await tap(solveButton(page));
   await expect(page.getByRole('alert')).toHaveText('Khối này đã đủ 6 mặt rồi.');
+  await tap(page.getByRole('button', { name: 'Giải khối khác' }));
+  await expect(page.getByRole('heading')).toHaveText('Mặt 1 trên 6');
 });
 
 test('chụp lại một mặt không đổi 5 mặt kia, kể cả ô đã sửa tay', async ({ page }) => {
@@ -70,4 +72,26 @@ test('lỗi khi tìm lời giải: giữ màu và cho thử lại', async ({ pag
   await page.unroute(/solver\/worker|worker-/);
   await tap(page.getByRole('button', { name: 'Thử lại' }));
   await expect(page.getByRole('heading')).toHaveText('Cầm khối như hình');
+});
+
+for (const width of [360, 412]) {
+  test(`mọi ô nằm trọn trong khung ở bề ngang ${width}`, async ({ page }) => {
+    await page.setViewportSize({ width, height: 780 });
+    await openWith(page, { state: STATE });
+    const overflow = await page.locator('.net').evaluate((net) => {
+      const right = net.getBoundingClientRect().right;
+      return Math.max(...[...net.querySelectorAll('.sticker')].map((s) => s.getBoundingClientRect().right - right));
+    });
+    expect(overflow).toBeLessThan(1);
+  });
+}
+
+test('Chụp lại từ đầu có hỏi lại', async ({ page }) => {
+  await openWith(page, { state: STATE });
+  await tap(page.getByRole('button', { name: 'Chụp lại từ đầu' }));
+  await tap(page.getByRole('dialog').getByRole('button', { name: 'Hủy' }));
+  expect(await readState(page)).toBe(STATE);
+  await tap(page.getByRole('button', { name: 'Chụp lại từ đầu' }));
+  await tap(page.getByRole('dialog').getByRole('button', { name: 'Chụp lại khối' }));
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Mặt 1 trên 6');
 });

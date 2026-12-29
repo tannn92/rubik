@@ -2,7 +2,7 @@ import { applyMoves } from '../cube/cube';
 import type { Move } from '../cube/types';
 import { CubeView } from '../guide/cubeView';
 import { moveText } from '../guide/text';
-import { button, el } from '../ui';
+import { button, el, restartDialog } from '../ui';
 
 interface Options {
   state: string;
@@ -48,17 +48,9 @@ export function guideScreen(root: HTMLElement, o: Options): () => void {
   const note = el('p', { class: 'muted' });
   const back = button('Lùi', 'btn secondary', goBack);
   const next = button('', 'btn primary', goNext);
-  const dialog = el(
-    'dialog',
-    {},
-    el('h2', {}, 'Chụp lại cả 6 mặt?'),
-    el('p', {}, 'App sẽ tìm lời giải mới từ khối đang có trên tay bạn. Các bước hiện tại sẽ bị bỏ.'),
-    el(
-      'div',
-      { class: 'actions' },
-      button('Hủy', 'btn secondary', () => dialog.close()),
-      button('Chụp lại khối', 'btn primary', () => o.onRestart()),
-    ),
+  const dialog = restartDialog(
+    'App sẽ tìm lời giải mới từ khối đang có trên tay bạn. Các bước hiện tại sẽ bị bỏ.',
+    o.onRestart,
   );
   root.replaceChildren(
     el(

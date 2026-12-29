@@ -46,7 +46,9 @@ function isUsable(s: Session): boolean {
 export function loadSession(): Session {
   try {
     const s = JSON.parse(localStorage.getItem(KEY) ?? 'null') as Session;
-    return isUsable(s) ? s : newSession();
+    if (!isUsable(s)) return newSession();
+    // App bị đóng ngay sau bước cuối, trước khi kịp lưu màn hình hoàn thành.
+    return s.screen === 'guide' && s.step === s.solution.length ? { ...s, screen: 'done' } : s;
   } catch {
     return newSession();
   }

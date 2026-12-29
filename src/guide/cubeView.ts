@@ -61,6 +61,7 @@ export class CubeView {
     this.scene.add(this.model.root);
     this.resize = new ResizeObserver(() => this.fit());
     this.resize.observe(canvas);
+    canvas.addEventListener('webglcontextrestored', () => this.requestFrame());
     this.fit();
   }
 

@@ -57,3 +57,8 @@ test('localStorage bị chặn thì vẫn chạy', () => {
   expect(() => saveSession(guide)).not.toThrow();
   expect(loadSession()).toEqual(newSession());
 });
+
+test('đã xong bước cuối nhưng chưa kịp chuyển màn hình thì mở màn hình hoàn thành', () => {
+  saveSession({ ...guide, step: 3 });
+  expect(loadSession()).toEqual({ ...guide, step: 3, screen: 'done' });
+});

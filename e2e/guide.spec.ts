@@ -50,3 +50,18 @@ test('nút Lùi và Tiếp cao ít nhất 56 px và nằm trọn trong màn hìn
     expect(box.y + box.height).toBeLessThanOrEqual(874);
   }
 });
+
+test('mất ngữ cảnh WebGL rồi có lại thì khối đứng yên vẫn hiện', async ({ page }) => {
+  await openWith(page, { screen: 'guide', state, solution });
+  const canvas = page.locator('canvas.cube');
+  await page.waitForTimeout(500);
+  const before = await canvas.screenshot();
+  await canvas.evaluate(async (c: HTMLCanvasElement) => {
+    const lose = c.getContext('webgl2')!.getExtension('WEBGL_lose_context')!;
+    lose.loseContext();
+    await new Promise((r) => setTimeout(r, 200));
+    lose.restoreContext();
+    await new Promise((r) => setTimeout(r, 400));
+  });
+  expect((await canvas.screenshot()).equals(before)).toBe(true);
+});

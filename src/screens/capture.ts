@@ -1,8 +1,8 @@
-import { isCameraLive, openCamera, type CameraError } from '../camera/camera';
+import { isCameraEnded, isCameraLive, openCamera, resume, type CameraError } from '../camera/camera';
 import { cropSquare, frameInCover, frameInPhoto, panAndZoom, type Frame, type PhotoView } from '../camera/photo';
 import { COLOR_NAME, FACES, type Face } from '../cube/types';
 import { CubeView } from '../guide/cubeView';
-import { button, el } from '../ui';
+import { button, el, restartDialog } from '../ui';
 import type { FaceSamples } from '../vision/classify';
 import type { Rgb } from '../vision/color';
 import { sampleFace } from '../vision/sample';
@@ -10,8 +10,8 @@ import { CAPTURE_ORDER } from './order';
 
 const CAMERA_MESSAGE: Record<CameraError, string> = {
   denied:
-    'App chưa được dùng camera. Hãy bật quyền camera cho trang này trong cài đặt trình duyệt, hoặc chọn ảnh có sẵn.',
-  unavailable: 'Không mở được camera trên máy này. Bạn có thể chọn ảnh có sẵn.',
+    'App chưa được dùng camera. Bấm Thử lại camera rồi chọn Cho phép. Nếu máy không hỏi: trên iPhone, mở Cài đặt, Ứng dụng, Safari, Camera; trên Android, giữ biểu tượng app, mở Thông tin ứng dụng, Quyền. Bạn cũng có thể chọn ảnh có sẵn.',
+  unavailable: 'Không mở được camera trên máy này. Hãy thử lại hoặc chọn ảnh có sẵn.',
 };
 
 /** Khối xám, chỉ các ô tâm có màu: tâm là thứ duy nhất chắc chắn đúng với khối của người dùng. */
@@ -24,6 +24,7 @@ interface Options {
   onDone(): void;
   /** Chỉ dùng khi chụp lại một mặt. */
   onCancel?(): void;
+  onRestart(): void;
 }
 
 type Mode = 'camera' | 'photo' | 'frozen';
@@ -35,6 +36,7 @@ export function captureScreen(root: HTMLElement, o: Options): () => void {
   let mode: Mode = 'camera';
   let camera: { stop(): void } | null = null;
   let opening = false;
+  let checkAgain = false;
   let cameraFailed = false;
   let disposed = false;
   let shot: ImageData | null = null;
@@ -49,8 +51,14 @@ export function captureScreen(root: HTMLElement, o: Options): () => void {
   const photo = el('img', { class: 'photo', alt: '', draggable: 'false' });
   const still = el('canvas', { class: 'still' });
   const frame = el('div', { class: 'frame' }, still, ...Array.from({ length: 9 }, () => el('i')));
-  const alert = el('p', { class: 'camera-error', role: 'alert' });
-  const hint = el('p', { class: 'hint' });
+  const alertText = el('p');
+  const alert = el(
+    'div',
+    { class: 'camera-error', role: 'alert' },
+    alertText,
+    button('Thử lại camera', 'btn secondary', () => void startCamera()),
+  );
+  const hint = el('p', { class: 'hint', role: 'status' });
   const stage = el('div', { class: 'stage' }, video, photo, frame, alert, hint);
   const file = el('input', { type: 'file', accept: 'image/*', hidden: true, change: () => void loadPhoto() });
 
@@ -61,17 +69,20 @@ export function captureScreen(root: HTMLElement, o: Options): () => void {
     : el('span', { class: 'spacer' });
   const back = button('', 'btn secondary', backToCamera);
   const use = button('Dùng ảnh này', 'btn primary', accept);
-  const updateShutter = () => (shutter.disabled = !video.videoWidth);
+  const updateShutter = () => (shutter.disabled = !video.videoWidth || !isCameraLive(video));
   video.addEventListener('loadedmetadata', updateShutter);
   video.addEventListener('emptied', updateShutter);
   updateShutter();
+  const dialog = restartDialog('Các mặt đã chụp sẽ bị bỏ.', o.onRestart);
+  const restart = button('Chụp lại từ đầu', 'link restart', () => dialog.showModal());
   root.replaceChildren(
     el(
       'main',
       { class: 'screen capture' },
-      el('header', {}, cubeCanvas, el('div', {}, title, hold)),
+      el('header', {}, cubeCanvas, el('div', {}, title, hold), restart),
       stage,
       el('footer', {}, pick, shutter, spacer, back, use, file),
+      dialog,
     ),
   );
   const cube = new CubeView(cubeCanvas);
@@ -83,6 +94,7 @@ export function captureScreen(root: HTMLElement, o: Options): () => void {
       ? `Chụp lại mặt ${COLOR_NAME[face]}`
       : `Mặt ${CAPTURE_ORDER.length - queue.length + 1} trên ${CAPTURE_ORDER.length}`;
     hold.textContent = `Tâm ${COLOR_NAME[face]}, mặt ${COLOR_NAME[up]} ở trên`;
+    restart.hidden = !!o.only || queue.length === CAPTURE_ORDER.length;
     cube.showFace(face, up);
     setMode('camera');
   }
@@ -104,6 +116,8 @@ export function captureScreen(root: HTMLElement, o: Options): () => void {
     back.hidden = use.hidden = live;
     back.textContent = mode === 'photo' ? 'Hủy' : 'Chụp lại';
     if (mode !== 'photo') stopPan();
+    if (live) resume(video);
+    updateShutter();
   }
 
   function frameRect(): Frame {
@@ -132,8 +146,8 @@ export function captureScreen(root: HTMLElement, o: Options): () => void {
     try {
       await photo.decode();
     } catch {
-      alert.textContent = 'Không đọc được ảnh này. Hãy chọn ảnh khác.';
-      alert.hidden = false;
+      hint.textContent = 'Không đọc được ảnh này. Hãy chọn ảnh khác.';
+      hint.hidden = false;
       return;
     }
     if (disposed) return;
@@ -171,22 +185,35 @@ export function captureScreen(root: HTMLElement, o: Options): () => void {
     camera?.stop();
     camera = null;
     try {
-      const opened = await openCamera(video);
+      const opened = await openCamera(video, onCameraChange);
       if (disposed) return opened.stop();
       camera = opened;
       cameraFailed = false;
     } catch (e) {
       cameraFailed = true;
-      alert.textContent = CAMERA_MESSAGE[e as CameraError] ?? CAMERA_MESSAGE.unavailable;
+      alertText.textContent = CAMERA_MESSAGE[e as CameraError] ?? CAMERA_MESSAGE.unavailable;
     } finally {
       opening = false;
     }
-    if (!disposed) setMode(mode);
+    if (disposed) return;
+    setMode(mode);
+    if (checkAgain) {
+      checkAgain = false;
+      onVisible();
+    }
+  }
+
+  /** Camera bị hệ thống ngắt, tạm dừng hoặc trả lại trong lúc đang dùng. */
+  function onCameraChange(): void {
+    updateShutter();
+    if (isCameraEnded(video)) onVisible();
+    else resume(video);
   }
 
   function onVisible(): void {
     if (document.visibilityState !== 'visible') return;
-    if (isCameraLive(video)) void video.play().catch(() => {});
+    if (opening) checkAgain = true;
+    else if (isCameraLive(video)) resume(video);
     else void startCamera();
   }
 

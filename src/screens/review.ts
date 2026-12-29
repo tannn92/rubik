@@ -1,13 +1,14 @@
 import { COLOR_HEX, COLOR_NAME, FACES, type Face, type Move } from '../cube/types';
 import { validate, type Validation } from '../cube/validate';
 import { solveInWorker } from '../solver/client';
-import { button, el } from '../ui';
+import { button, el, restartDialog } from '../ui';
 
 interface Options {
   state: string;
   uncertain: number[];
   onEdit(state: string, uncertain: number[]): void;
   onRetake(f: Face): void;
+  onRestart(): void;
   onSolved(moves: Move[]): void;
   /** Có thì hiện nút lưu mẫu màu, dùng để đo độ chính xác nhận diện. */
   onExport?(state: string): void;
@@ -51,7 +52,9 @@ export function reviewScreen(root: HTMLElement, o: Options): () => void {
     return b;
   });
   const message = el('p', { class: 'message', role: 'alert' });
-  const solveButton = button('Tìm lời giải', 'btn primary', () => void solve());
+  let solved = false;
+  const solveButton = button('Tìm lời giải', 'btn primary', () => (solved ? o.onRestart() : void solve()));
+  const dialog = restartDialog('Màu của cả 6 mặt đang có sẽ bị bỏ.', o.onRestart);
   const main = el(
     'main',
     { class: 'screen review' },
@@ -60,6 +63,7 @@ export function reviewScreen(root: HTMLElement, o: Options): () => void {
       {},
       el('h1', {}, 'Màu đã đúng chưa?'),
       el('p', { class: 'muted' }, 'Chạm vào ô sai rồi chọn màu đúng. Chạm ô giữa để chụp lại cả mặt.'),
+      button('Chụp lại từ đầu', 'link', () => dialog.showModal()),
     ),
     el('div', { class: 'body' }, net, el('div', { class: 'palette', role: 'group', 'aria-label': 'Chọn màu' }, ...palette), message),
     el(
@@ -68,6 +72,7 @@ export function reviewScreen(root: HTMLElement, o: Options): () => void {
       ...(o.onExport ? [button('Lưu mẫu', 'btn secondary', () => o.onExport!(state))] : []),
       solveButton,
     ),
+    dialog,
   );
   root.replaceChildren(main);
   render();
@@ -102,6 +107,7 @@ export function reviewScreen(root: HTMLElement, o: Options): () => void {
     uncertain = uncertain.filter((u) => u !== i);
     selected = null;
     message.textContent = '';
+    solved = false;
     solveButton.textContent = 'Tìm lời giải';
     mark([]);
     render();
@@ -113,6 +119,8 @@ export function reviewScreen(root: HTMLElement, o: Options): () => void {
     mark(!v.ok && v.kind === 'piece' ? v.stickers : []);
     const text = problem(v);
     message.textContent = text ?? '';
+    solved = v.ok && v.solved;
+    solveButton.textContent = solved ? 'Giải khối khác' : 'Tìm lời giải';
     if (text) return;
 
     main.inert = true;

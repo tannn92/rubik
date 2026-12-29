@@ -28,10 +28,16 @@ const allSamples = () => session.samples as FaceSamples;
 const SCREENS: Record<Session['screen'], () => () => void> = {
   capture() {
     warmUp();
+    // App bị đóng ngay sau mặt thứ 6, trước khi kịp lưu màn hình kiểm tra.
+    if (FACES.every((f) => session.samples[f])) {
+      update({ screen: 'review', ...classify(allSamples()) });
+      return SCREENS.review();
+    }
     return captureScreen(root, {
       samples: session.samples,
       onFace: (f, s) => update({ samples: { ...session.samples, [f]: s } }),
       onDone: () => go({ screen: 'review', ...classify(allSamples()) }),
+      onRestart: restart,
     });
   },
 
@@ -42,6 +48,7 @@ const SCREENS: Record<Session['screen'], () => () => void> = {
       uncertain: session.uncertain,
       onEdit: (state, uncertain) => update({ state, uncertain }),
       onRetake: retake,
+      onRestart: restart,
       onExport: new URLSearchParams(location.search).has('mau') ? exportSamples : undefined,
       onSolved: (solution) => go({ screen: 'guide', solution, step: 0 }),
     });
@@ -92,7 +99,13 @@ function retake(f: Face): void {
     },
     onDone: () => go(),
     onCancel: () => go(),
+    onRestart: restart,
   });
 }
 
-go();
+try {
+  go();
+} catch {
+  // Phiên đã lưu không mở được: làm lại từ đầu còn hơn kẹt ở màn hình trắng.
+  restart();
+}
