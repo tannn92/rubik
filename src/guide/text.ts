@@ -22,7 +22,6 @@ const DIRECTION: Record<Face, readonly [string, string]> = {
 export interface MoveText {
   title: string;
   amount: 'Một phần tư vòng' | 'Nửa vòng';
-  note?: string;
 }
 
 export function moveText(m: Move): MoveText {
@@ -32,6 +31,5 @@ export function moveText(m: Move): MoveText {
   return {
     title: `Xoay ${FACE_NAME[face]}${direction}`,
     amount: half ? 'Nửa vòng' : 'Một phần tư vòng',
-    ...('LBD'.includes(face) && { note: 'Hình đang nghiêng để bạn thấy rõ. Vẫn cầm khối như cũ.' }),
   };
 }

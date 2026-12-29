@@ -85,7 +85,7 @@ export function guideScreen(root: HTMLElement, o: Options): () => void {
     heading.textContent = `Bước ${step + 1} trên ${o.solution.length}`;
     title.textContent = text.title;
     amount.textContent = text.amount;
-    note.textContent = text.note ?? '';
+    note.textContent = '';
     next.textContent = 'Tiếp';
     cube.demo(move);
   }

@@ -26,17 +26,8 @@ export function faceView(f: Face, up: Face): Quaternion {
   return lookFrom([from.x, from.y, from.z], NORMAL[up]);
 }
 
-/** Góc nhìn của người đang cầm khối: thấy mặt trên, trước, phải. */
-const HOLDING = lookFrom([0.75, 0.8, 1.2], [0, 1, 0]);
-/**
- * Góc nghiêng để thấy ba mặt bị khuất. Trái và phải trên hình luôn trùng với tay người cầm,
- * nên mặt sau được nhìn từ trên xuống chứ không đi vòng ra sau.
- */
-const TILTED: Partial<Record<string, Quaternion>> = {
-  L: lookFrom([-1, 0.6, 1], [0, 1, 0]),
-  D: lookFrom([0.55, -1, 0.95], [0, 1, 0]),
-  B: lookFrom([0.45, 1, -0.95], [0, 0, -1]),
-};
+/** Góc nhìn duy nhất khi hướng dẫn: chỉ thấy mặt trước và mặt trên, không bao giờ đổi. */
+const HOLDING = lookFrom([0, 0.8, 1], [0, 1, 0]);
 
 export const reducedMotion = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
 
@@ -82,11 +73,11 @@ export class CubeView {
   demo(m: Move): void {
     this.stop();
     this.move = m;
-    this.moveStart = performance.now() + CAMERA_MS;
+    this.moveStart = performance.now();
     this.model.highlight(m);
     this.arrow = moveArrow(m);
     this.scene.add(this.arrow);
-    this.lookAlong(TILTED[m[0]] ?? HOLDING);
+    this.lookAlong(HOLDING);
   }
 
   stop(): void {

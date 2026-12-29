@@ -23,12 +23,8 @@ const TITLES: Record<Move, string> = {
   B2: 'Xoay mặt sau nửa vòng',
 };
 
-test.each(ALL_MOVES)('%s: câu lệnh, số vòng, lời nhắc', (m) => {
-  expect(moveText(m)).toEqual({
-    title: TITLES[m],
-    amount: m.endsWith('2') ? 'Nửa vòng' : 'Một phần tư vòng',
-    ...('LBD'.includes(m[0]) && { note: 'Hình đang nghiêng để bạn thấy rõ. Vẫn cầm khối như cũ.' }),
-  });
+test.each(ALL_MOVES)('%s: câu lệnh, số vòng', (m) => {
+  expect(moveText(m)).toEqual({ title: TITLES[m], amount: m.endsWith('2') ? 'Nửa vòng' : 'Một phần tư vòng' });
 });
 
 // Điểm nhìn thấy được của từng lớp; hướng nó dịch chuyển phải khớp với chữ trong câu lệnh.
