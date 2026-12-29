@@ -1,24 +1,80 @@
 import './style.css';
-import { FACES } from './cube/types';
+import { FACES, type Face } from './cube/types';
 import { captureScreen } from './screens/capture';
+import { reviewScreen } from './screens/review';
+import { loadSession, saveSession, type Session } from './session';
+import { warmUp } from './solver/client';
 import { el } from './ui';
 import { classify, type FaceSamples } from './vision/classify';
 
 const root = document.getElementById('app')!;
-const samples: Partial<FaceSamples> = {};
+let session = loadSession();
+let cleanup = () => {};
 
-const cleanup = captureScreen(root, {
-  samples,
-  onFace: (f, s) => (samples[f] = s),
-  onDone: () => {
-    cleanup();
-    const { state } = classify(samples as FaceSamples);
-    root.replaceChildren(
-      ...FACES.flatMap((_, g) =>
-        Array.from({ length: 9 }, (_, i) =>
-          el('span', { 'data-sticker': String(g * 9 + i), 'data-color': state[g * 9 + i] }, state[g * 9 + i]),
-        ),
-      ),
-    );
+function update(change: Partial<Session>): void {
+  session = { ...session, ...change };
+  saveSession(session);
+}
+
+function go(change: Partial<Session> = {}): void {
+  update(change);
+  cleanup();
+  cleanup = SCREENS[session.screen]();
+}
+
+const allSamples = () => session.samples as FaceSamples;
+
+const SCREENS: Record<Session['screen'], () => () => void> = {
+  capture() {
+    warmUp();
+    return captureScreen(root, {
+      samples: session.samples,
+      onFace: (f, s) => update({ samples: { ...session.samples, [f]: s } }),
+      onDone: () => go({ screen: 'review', ...classify(allSamples()) }),
+    });
   },
-});
+
+  review() {
+    warmUp();
+    return reviewScreen(root, {
+      state: session.state!,
+      uncertain: session.uncertain,
+      onEdit: (state, uncertain) => update({ state, uncertain }),
+      onRetake: retake,
+      onSolved: (solution) => go({ screen: 'guide', solution, step: 0 }),
+    });
+  },
+
+  guide() {
+    root.replaceChildren(el('h1', {}, 'Cầm khối như hình'));
+    return () => {};
+  },
+
+  done() {
+    return () => {};
+  },
+};
+
+/** Chụp lại một mặt, giữ nguyên màu của năm mặt kia. */
+function retake(f: Face): void {
+  cleanup();
+  cleanup = captureScreen(root, {
+    samples: session.samples,
+    only: f,
+    onFace: (_, s) => {
+      const samples = { ...session.samples, [f]: s };
+      const fresh = classify(samples as FaceSamples);
+      const start = FACES.indexOf(f) * 9;
+      const inFace = (i: number) => i >= start && i < start + 9;
+      update({
+        samples,
+        state: [...session.state!].map((c, i) => (inFace(i) ? fresh.state[i] : c)).join(''),
+        uncertain: [...session.uncertain.filter((i) => !inFace(i)), ...fresh.uncertain.filter(inFace)],
+      });
+    },
+    onDone: () => go(),
+    onCancel: () => go(),
+  });
+}
+
+go();

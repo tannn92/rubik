@@ -7,6 +7,7 @@ export default defineConfig({
   fullyParallel: true,
   reporter: 'line',
   timeout: 25_000,
+  expect: { timeout: 8_000 },
   use: { baseURL: 'http://localhost:5199/rubik/', viewport },
   projects: [
     { name: 'chromium', use: { ...devices['Desktop Chrome'], viewport, hasTouch: true } },

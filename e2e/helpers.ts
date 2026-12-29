@@ -1,5 +1,6 @@
 import type { Locator, Page } from '@playwright/test';
 import { FACES, type Face } from '../src/cube/types';
+import type { Session } from '../src/session';
 import { CAPTURE_ORDER } from '../src/screens/order';
 
 export const PAINT: Record<Face, string> = {
@@ -75,4 +76,18 @@ export async function readState(page: Page) {
       .map((e) => e.dataset.color)
       .join(''),
   );
+}
+
+/** Mở app với một phiên có sẵn. `photographed` là màu thật lúc chụp, nếu khác `state`. */
+export async function openWith(
+  page: Page,
+  session: Partial<Session> & { state: string },
+  photographed = session.state,
+) {
+  const colors = [...photographed].map((c) => PAINT[c as Face].match(/\d+/g)!.map(Number));
+  const samples = Object.fromEntries(FACES.map((f, i) => [f, colors.slice(i * 9, i * 9 + 9)]));
+  const full = { v: 1, screen: 'review', samples, uncertain: [], solution: [], step: 0, ...session };
+  await page.goto('./');
+  await page.evaluate((s) => localStorage.setItem('rubik.session', s), JSON.stringify(full));
+  await page.reload();
 }

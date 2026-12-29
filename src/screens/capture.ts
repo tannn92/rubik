@@ -22,6 +22,8 @@ interface Options {
   only?: Face;
   onFace(f: Face, s: Rgb[]): void;
   onDone(): void;
+  /** Chỉ dùng khi chụp lại một mặt. */
+  onCancel?(): void;
 }
 
 type Mode = 'camera' | 'photo' | 'frozen';
@@ -54,7 +56,9 @@ export function captureScreen(root: HTMLElement, o: Options): () => void {
 
   const pick = button('Chọn ảnh', 'btn secondary', () => file.click());
   const shutter = button('', 'shutter', takeShot, { 'aria-label': 'Chụp' });
-  const spacer = el('span', { class: 'spacer' });
+  const spacer = o.onCancel
+    ? button('Quay lại', 'btn secondary', o.onCancel)
+    : el('span', { class: 'spacer' });
   const back = button('', 'btn secondary', backToCamera);
   const use = button('Dùng ảnh này', 'btn primary', accept);
   const updateShutter = () => (shutter.disabled = !video.videoWidth);
@@ -95,7 +99,8 @@ export function captureScreen(root: HTMLElement, o: Options): () => void {
     hint.hidden = noCamera;
     hint.textContent = mode === 'photo' ? 'Kéo và phóng ảnh cho khối vừa khung' : 'Đặt khối rubik vừa khung';
     pick.hidden = !live;
-    shutter.hidden = spacer.hidden = !live || cameraFailed;
+    shutter.hidden = !live || cameraFailed;
+    spacer.hidden = !live;
     back.hidden = use.hidden = live;
     back.textContent = mode === 'photo' ? 'Hủy' : 'Chụp lại';
     if (mode !== 'photo') stopPan();
