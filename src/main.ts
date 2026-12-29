@@ -1,10 +1,11 @@
 import './style.css';
 import { FACES, type Face } from './cube/types';
 import { captureScreen } from './screens/capture';
+import { doneScreen } from './screens/done';
+import { guideScreen } from './screens/guide';
 import { reviewScreen } from './screens/review';
-import { loadSession, saveSession, type Session } from './session';
+import { loadSession, newSession, saveSession, type Session } from './session';
 import { warmUp } from './solver/client';
-import { el } from './ui';
 import { classify, type FaceSamples } from './vision/classify';
 
 const root = document.getElementById('app')!;
@@ -46,14 +47,20 @@ const SCREENS: Record<Session['screen'], () => () => void> = {
   },
 
   guide() {
-    root.replaceChildren(el('h1', {}, 'Cầm khối như hình'));
-    return () => {};
+    return guideScreen(root, {
+      state: session.state!,
+      solution: session.solution,
+      step: session.step,
+      onStep: (step) => update({ step }),
+      onFinish: () => go({ screen: 'done' }),
+      onRestart: restart,
+    });
   },
 
-  done() {
-    return () => {};
-  },
+  done: () => doneScreen(root, restart),
 };
+
+const restart = () => go(newSession());
 
 /** Chụp lại một mặt, giữ nguyên màu của năm mặt kia. */
 function retake(f: Face): void {

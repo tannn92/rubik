@@ -94,3 +94,17 @@ footer { display: flex; align-items: center; gap: 12px; padding-top: 16px; }
 .swatch { flex: 1; max-width: 54px; aspect-ratio: 1; border-radius: 50%; }
 .swatch:disabled { opacity: 0.35; }
 .message { min-height: 4.2em; color: var(--warn); }
+
+.guide header { display: flex; align-items: center; justify-content: space-between; min-height: 48px; }
+.link { color: var(--muted); text-decoration: underline; text-underline-offset: 4px; min-height: 48px; padding-left: 16px; }
+.cube { flex: 1; min-height: 0; width: 100%; }
+.instruction { text-align: center; min-height: 148px; }
+.title { font-size: 24px; line-height: 1.25; font-weight: 700; }
+.amount { font-size: 19px; margin: 6px 0 8px; }
+.guide footer .btn { min-height: 64px; font-size: 19px; }
+.guide footer .secondary { min-width: 104px; }
+dialog { background: var(--surface); color: var(--text); border: 0; border-radius: 20px; padding: 22px; width: min(88vw, 400px); }
+dialog::backdrop { background: rgb(0 0 0 / 0.6); }
+dialog h2 { margin: 0 0 8px; font-size: 20px; }
+dialog .actions { display: flex; gap: 12px; margin-top: 20px; }
+dialog .secondary { background: var(--bg); }
