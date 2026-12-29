@@ -42,6 +42,7 @@ const SCREENS: Record<Session['screen'], () => () => void> = {
       uncertain: session.uncertain,
       onEdit: (state, uncertain) => update({ state, uncertain }),
       onRetake: retake,
+      onExport: new URLSearchParams(location.search).has('mau') ? exportSamples : undefined,
       onSolved: (solution) => go({ screen: 'guide', solution, step: 0 }),
     });
   },
@@ -59,6 +60,16 @@ const SCREENS: Record<Session['screen'], () => () => void> = {
 
   done: () => doneScreen(root, restart),
 };
+
+/** Tải về mẫu màu và đáp án đúng. File chỉ có số RGB, không có ảnh. */
+function exportSamples(truth: string): void {
+  const fixture = { device: navigator.userAgent, light: '', samples: session.samples, truth };
+  const link = document.createElement('a');
+  link.href = URL.createObjectURL(new Blob([JSON.stringify(fixture)], { type: 'application/json' }));
+  link.download = `mau-${Date.now()}.json`;
+  link.click();
+  setTimeout(() => URL.revokeObjectURL(link.href), 10_000);
+}
 
 const restart = () => go(newSession());
 

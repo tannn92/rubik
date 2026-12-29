@@ -9,6 +9,8 @@ interface Options {
   onEdit(state: string, uncertain: number[]): void;
   onRetake(f: Face): void;
   onSolved(moves: Move[]): void;
+  /** Có thì hiện nút lưu mẫu màu, dùng để đo độ chính xác nhận diện. */
+  onExport?(state: string): void;
 }
 
 const names = (faces: Face[]) => faces.map((f) => COLOR_NAME[f]).join(', ');
@@ -60,7 +62,12 @@ export function reviewScreen(root: HTMLElement, o: Options): () => void {
       el('p', { class: 'muted' }, 'Chạm vào ô sai rồi chọn màu đúng. Chạm ô giữa để chụp lại cả mặt.'),
     ),
     el('div', { class: 'body' }, net, el('div', { class: 'palette', role: 'group', 'aria-label': 'Chọn màu' }, ...palette), message),
-    el('footer', {}, solveButton),
+    el(
+      'footer',
+      {},
+      ...(o.onExport ? [button('Lưu mẫu', 'btn secondary', () => o.onExport!(state))] : []),
+      solveButton,
+    ),
   );
   root.replaceChildren(main);
   render();
