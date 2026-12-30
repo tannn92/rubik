@@ -5,6 +5,8 @@ const config: CapacitorConfig = {
   appName: 'Cube Rescue',
   webDir: 'dist-native',
   backgroundColor: '#171a3a',
+  // Chữ trạng thái màu sáng trên nền tối.
+  plugins: { SystemBars: { style: 'DARK' } },
 };
 
 export default config;
