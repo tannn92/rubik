@@ -3,10 +3,12 @@ import { defineConfig } from 'vitest/config';
 
 const base = '/rubik/';
 
-export default defineConfig({
-  base,
+export default defineConfig(({ mode }) => ({
+  // Bản store nằm sẵn trong app: đường dẫn tương đối, không cần service worker.
+  base: mode === 'native' ? './' : base,
+  build: { outDir: mode === 'native' ? 'dist-native' : 'dist' },
   worker: { format: 'es' },
-  plugins: [
+  plugins: mode === 'native' ? [] : [
     VitePWA({
       // Không gọi cập nhật ở đâu cả: bản mới chờ tới lần mở app sau, không ngắt phần đang làm.
       registerType: 'prompt',
@@ -21,8 +23,8 @@ export default defineConfig({
         scope: base,
         display: 'standalone',
         orientation: 'portrait',
-        background_color: '#15181d',
-        theme_color: '#15181d',
+        background_color: '#171a3a',
+        theme_color: '#171a3a',
         icons: [
           { src: 'icons/192.png', sizes: '192x192', type: 'image/png' },
           { src: 'icons/512.png', sizes: '512x512', type: 'image/png' },
@@ -32,4 +34,4 @@ export default defineConfig({
     }),
   ],
   test: { globals: true, include: ['tests/**/*.test.ts'] },
-});
+}));

@@ -1,10 +1,15 @@
 import './style.css';
 import { FACES, type Face } from './cube/types';
 import { language, t } from './i18n';
+import type { Monetize } from './monetize';
+import { loadAge, saveAge, type AgeGroup } from './monetize/age';
+import { IS_NATIVE } from './platform';
+import { aboutDialog, SITE } from './screens/about';
 import { captureScreen } from './screens/capture';
 import { doneScreen } from './screens/done';
 import { guideScreen } from './screens/guide';
 import { reviewScreen } from './screens/review';
+import { welcomeScreen } from './screens/welcome';
 import { loadSession, newSession, saveSession, type Session } from './session';
 import { warmUp } from './solver/client';
 import { classify, type FaceSamples } from './vision/classify';
@@ -15,6 +20,8 @@ document.title = t.appName;
 const root = document.getElementById('app')!;
 let session = loadSession();
 let cleanup = () => {};
+/** Quảng cáo và App khác. Bản web không có. */
+let monetize: Monetize | null = null;
 
 function update(change: Partial<Session>): void {
   session = { ...session, ...change };
@@ -42,6 +49,7 @@ const SCREENS: Record<Session['screen'], () => () => void> = {
       onFace: (f, s) => update({ samples: { ...session.samples, [f]: s } }),
       onDone: () => go({ screen: 'review', ...classify(allSamples()) }),
       onRestart: restart,
+      about: monetize ? aboutDialog(monetize.ads.privacyChoices()) : undefined,
     });
   },
 
@@ -59,6 +67,8 @@ const SCREENS: Record<Session['screen'], () => () => void> = {
   },
 
   guide() {
+    // Tải sẵn quảng cáo cho lúc giải xong, nhưng không hiện bảng hỏi nào giữa chừng.
+    void monetize?.ads.start(false);
     return guideScreen(root, {
       state: session.state!,
       solution: session.solution,
@@ -69,7 +79,7 @@ const SCREENS: Record<Session['screen'], () => () => void> = {
     });
   },
 
-  done: () => doneScreen(root, restart),
+  done: () => doneScreen(root, restart, monetize),
 };
 
 /** Tải về mẫu màu và đáp án đúng. File chỉ có số RGB, không có ảnh. */
@@ -107,9 +117,32 @@ function retake(f: Face): void {
   });
 }
 
-try {
-  go();
-} catch {
-  // Phiên đã lưu không mở được: làm lại từ đầu còn hơn kẹt ở màn hình trắng.
-  restart();
+function open(): void {
+  try {
+    go();
+  } catch {
+    // Phiên đã lưu không mở được: làm lại từ đầu còn hơn kẹt ở màn hình trắng.
+    restart();
+  }
 }
+
+async function openNative(group: AgeGroup): Promise<void> {
+  try {
+    const { createMonetize } = await import('./monetize');
+    monetize = createMonetize(group, { id: 'com.tannn92.cuberescue', appsUrl: `${SITE}apps.json` });
+  } catch {
+    // Không có quảng cáo thì app vẫn phải giải được.
+  }
+  open();
+}
+
+if (IS_NATIVE) {
+  const known = loadAge();
+  if (known) void openNative(known);
+  else {
+    welcomeScreen(root, (group) => {
+      saveAge(group);
+      void openNative(group);
+    });
+  }
+} else open();

@@ -26,6 +26,8 @@ interface Options {
   /** Chỉ dùng khi chụp lại một mặt. */
   onCancel?(): void;
   onRestart(): void;
+  /** Hộp giới thiệu, chỉ có ở bản store. */
+  about?: HTMLDialogElement;
 }
 
 type Mode = 'camera' | 'photo' | 'frozen';
@@ -76,14 +78,16 @@ export function captureScreen(root: HTMLElement, o: Options): () => void {
   updateShutter();
   const dialog = restartDialog(t.restartCapture, o.onRestart);
   const restart = button(t.startOver, 'link restart', () => dialog.showModal());
+  const about = o.about ? [button(t.about, 'link about', () => o.about!.showModal())] : [];
   root.replaceChildren(
     el(
       'main',
       { class: 'screen capture' },
-      el('header', {}, cubeCanvas, el('div', {}, title, hold), restart),
+      el('header', {}, cubeCanvas, el('div', {}, title, hold), restart, ...about),
       stage,
       el('footer', {}, pick, shutter, spacer, back, use, file),
       dialog,
+      ...(o.about ? [o.about] : []),
     ),
   );
   const cube = new CubeView(cubeCanvas);
@@ -96,6 +100,7 @@ export function captureScreen(root: HTMLElement, o: Options): () => void {
       : t.faceOf(CAPTURE_ORDER.length - queue.length + 1, CAPTURE_ORDER.length);
     hold.textContent = t.holdFace(t.color[face], t.color[up]);
     restart.hidden = !!o.only || queue.length === CAPTURE_ORDER.length;
+    for (const b of about) b.hidden = !restart.hidden;
     cube.showFace(face, up);
     setMode('camera');
   }

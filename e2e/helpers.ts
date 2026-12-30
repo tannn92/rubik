@@ -88,6 +88,8 @@ export async function openWith(
   const samples = Object.fromEntries(FACES.map((f, i) => [f, colors.slice(i * 9, i * 9 + 9)]));
   const full = { v: 1, screen: 'review', samples, uncertain: [], solution: [], step: 0, ...session };
   await page.goto('./');
+  // App tự lưu phiên khi mở; phải chờ xong mới ghi đè.
+  await page.getByRole('heading', { level: 1 }).waitFor();
   await page.evaluate((s) => localStorage.setItem('rubik.session', s), JSON.stringify(full));
   await page.reload();
 }

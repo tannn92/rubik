@@ -11,8 +11,14 @@ export default defineConfig({
   expect: { timeout: 8_000 },
   use: { baseURL: 'http://localhost:5199/rubik/', viewport },
   projects: [
-    { name: 'chromium', testIgnore: 'pwa.spec.ts', use: { ...devices['Desktop Chrome'], viewport, hasTouch: true } },
-    { name: 'webkit', testIgnore: 'pwa.spec.ts', use: { ...devices['Desktop Safari'], viewport, hasTouch: true } },
+    { name: 'chromium', testIgnore: /(pwa|native)\.spec\.ts/, use: { ...devices['Desktop Chrome'], viewport, hasTouch: true } },
+    { name: 'webkit', testIgnore: /(pwa|native)\.spec\.ts/, use: { ...devices['Desktop Safari'], viewport, hasTouch: true } },
+    {
+      // Giao diện bản store; WebKit vì iOS dùng nhân này.
+      name: 'native',
+      testMatch: 'native.spec.ts',
+      use: { ...devices['Desktop Safari'], viewport, hasTouch: true, locale: 'en-US', baseURL: 'http://localhost:5197/' },
+    },
     {
       // Chạy trên bản build thật; cần `npm run build` trước.
       name: 'pwa',
@@ -21,6 +27,7 @@ export default defineConfig({
     },
   ],
   webServer: [
+    { command: 'npx vite --mode native --port 5197 --strictPort', url: 'http://localhost:5197/' },
     { command: 'npx vite --port 5199 --strictPort', url: 'http://localhost:5199/rubik/' },
     { command: 'npx vite preview --port 5198 --strictPort', url: 'http://localhost:5198/rubik/' },
   ],
