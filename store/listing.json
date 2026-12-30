@@ -1,0 +1,26 @@
+{
+  "appStore": {
+    "en": {
+      "name": "Cube Rescue: 3x3 Solver",
+      "subtitle": "Scan, follow steps, solved",
+      "keywords": "cube,puzzle,scanner,camera,3d,guide,steps,helper,algorithm,twist,magic,fast,easy,answer",
+      "description": "Completely free. No subscription, no in-app purchases. Supported by a few ads.\n\nStuck on a scrambled 3x3 cube? Scan its six sides with your camera and follow the moves, one at a time, until it is solved.\n\nHOW IT WORKS\n• Scan: point the camera at each side. The app reads the colors.\n• Check: fix any color with a tap.\n• Solve: follow a large 3D cube with clear arrows. Most cubes take about 20 moves.\n\nMADE TO BE EASY TO FOLLOW\n• You always hold the cube the same way, from the first step to the last.\n• Every step shows one move, in a picture and in plain words.\n• Close the app and come back: you continue from the same step.\n• Turned the wrong side? Scan again and get a new solution.\n\nWORKS OFFLINE\nScanning and solving happen on your device. Photos of your cube are never uploaded.\n\nAds appear only after your cube is solved, never while you scan or turn.\n\nRubik’s Cube is a trademark of Spin Master. This app is not affiliated with or endorsed by Spin Master."
+    },
+    "vi": {
+      "name": "Cube Rescue: Giải khối 3x3",
+      "subtitle": "Chụp, làm theo, xong 6 mặt",
+      "keywords": "lập phương,xoay,camera,quét màu,hướng dẫn,công thức,3d,từng bước,câu đố,cube,solver",
+      "description": "Miễn phí hoàn toàn. Không thuê bao, không mua trong app. Có một ít quảng cáo.\n\nKhối 3x3 bị xáo trộn mà không biết giải? Chụp sáu mặt bằng camera rồi làm theo từng bước cho tới khi xong.\n\nCÁCH DÙNG\n• Chụp: đưa camera vào từng mặt, app tự đọc màu.\n• Kiểm tra: màu nào sai thì chạm để sửa.\n• Giải: làm theo khối 3D lớn có mũi tên rõ ràng, thường khoảng 20 bước.\n\nDỄ THEO DÕI\n• Cầm khối một kiểu duy nhất từ đầu tới cuối.\n• Mỗi bước chỉ một lần xoay, có hình và chữ dễ hiểu.\n• Đóng app rồi mở lại vẫn tiếp tục đúng bước.\n• Xoay nhầm thì chụp lại, app tìm lời giải mới.\n\nDÙNG ĐƯỢC KHI MẤT MẠNG\nViệc chụp và giải diễn ra trong máy. Ảnh khối của bạn không gửi đi đâu.\n\nQuảng cáo chỉ hiện sau khi giải xong.\n\nRubik’s Cube là nhãn hiệu của Spin Master. App này không liên quan tới Spin Master."
+    }
+  },
+  "googlePlay": {
+    "en": {
+      "title": "Cube Rescue: 3x3 Solver",
+      "short": "Scan your 3x3 cube with the camera and follow clear 3D steps to solve it."
+    },
+    "vi": {
+      "title": "Cube Rescue: Giải khối 3x3",
+      "short": "Chụp khối 3x3 bằng camera rồi làm theo từng bước 3D rõ ràng để giải."
+    }
+  }
+}
