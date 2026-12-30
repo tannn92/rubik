@@ -1,5 +1,6 @@
 import './style.css';
 import { FACES, type Face } from './cube/types';
+import { language, t } from './i18n';
 import { captureScreen } from './screens/capture';
 import { doneScreen } from './screens/done';
 import { guideScreen } from './screens/guide';
@@ -7,6 +8,9 @@ import { reviewScreen } from './screens/review';
 import { loadSession, newSession, saveSession, type Session } from './session';
 import { warmUp } from './solver/client';
 import { classify, type FaceSamples } from './vision/classify';
+
+document.documentElement.lang = language;
+document.title = t.appName;
 
 const root = document.getElementById('app')!;
 let session = loadSession();

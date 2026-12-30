@@ -1,5 +1,6 @@
 import { SOLVED } from '../cube/types';
 import { CubeView } from '../guide/cubeView';
+import { t } from '../i18n';
 import { button, el } from '../ui';
 
 export function doneScreen(root: HTMLElement, onRestart: () => void): () => void {
@@ -9,8 +10,8 @@ export function doneScreen(root: HTMLElement, onRestart: () => void): () => void
       'main',
       { class: 'screen guide' },
       canvas,
-      el('div', { class: 'instruction' }, el('h1', {}, 'Xong! Khối rubik đã đủ 6 mặt.')),
-      el('footer', {}, button('Giải khối khác', 'btn primary', onRestart)),
+      el('div', { class: 'instruction' }, el('h1', {}, t.done)),
+      el('footer', {}, button(t.solveAnother, 'btn primary', onRestart)),
     ),
   );
   const cube = new CubeView(canvas);

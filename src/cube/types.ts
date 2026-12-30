@@ -15,12 +15,3 @@ export const COLOR_HEX: Record<Face, string> = {
   L: '#ff7a1a',
   B: '#1f5fd6',
 };
-
-export const COLOR_NAME: Record<Face, string> = {
-  U: 'trắng',
-  R: 'đỏ',
-  F: 'xanh lá',
-  D: 'vàng',
-  L: 'cam',
-  B: 'xanh dương',
-};

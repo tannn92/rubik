@@ -1,0 +1,81 @@
+import type { Messages } from './vi';
+
+export const en: Messages = {
+  appName: 'Cube Rescue',
+  color: { U: 'white', R: 'red', F: 'green', D: 'yellow', L: 'orange', B: 'blue' },
+
+  cancel: 'Cancel',
+  solveAnother: 'Solve another cube',
+  startOver: 'Start over',
+  restartTitle: 'Scan all 6 sides again?',
+  restartConfirm: 'Scan again',
+  restartCapture: 'The sides you have scanned will be cleared.',
+  restartReview: 'The colors of all 6 sides will be cleared.',
+  restartGuide: 'We’ll find a new solution for the cube in your hands. Your current steps will be cleared.',
+
+  cameraDeniedWeb:
+    'The camera is turned off for this app. Tap Try camera again and choose Allow. If nothing appears, turn it on in your phone’s settings. You can also choose a photo.',
+  cameraDeniedApp:
+    'The camera is turned off for this app. Open your device’s Settings, find this app, turn on Camera, then come back. You can also choose a photo.',
+  cameraUnavailable: 'The camera couldn’t be opened. Try again or choose a photo.',
+  retryCamera: 'Try camera again',
+  pickPhoto: 'Photos',
+  shutter: 'Take photo',
+  goBack: 'Go back',
+  retake: 'Retake',
+  usePhoto: 'Use this photo',
+  fitCube: 'Fit the cube in the frame',
+  fitPhoto: 'Drag and zoom to fit the cube in the frame',
+  badPhoto: 'This photo couldn’t be read. Choose another one.',
+  retakeFace: (color) => `Rescan the ${color} side`,
+  faceOf: (n, total) => `Side ${n} of ${total}`,
+  holdFace: (center, up) => `Center ${center}, ${up} side on top`,
+
+  reviewTitle: 'Are the colors right?',
+  reviewHelp: 'Tap a wrong square, then pick its color. Tap a center to rescan that side.',
+  pickColor: 'Pick a color',
+  sticker: (color) => `${color} square`,
+  stickerUnsure: (color) => `${color} square, not sure`,
+  saveSample: 'Save sample',
+  findSolution: 'Find solution',
+  finding: 'Finding solution…',
+  tryAgain: 'Try again',
+  alreadySolved: 'This cube is already solved.',
+  wrongCount: (over, under) => `Too many: ${over}. Too few: ${under}. Each color needs exactly 9 squares.`,
+  wrongPiece:
+    'The marked squares don’t match a real cube. Check their colors, or rescan if a side was held the wrong way.',
+  unsolvable:
+    'This cube can’t be solved. Check the colors. If they’re all right, the cube was taken apart and put back wrong.',
+  noSolution: 'No solution found yet. Your colors are still here.',
+
+  mistake: 'I made a mistake',
+  holdTitle: 'Hold the cube like this',
+  holdHow: 'White on top, green in front',
+  holdNote: 'Look at the center square of each side. Keep holding it this way until the last step.',
+  start: 'Start',
+  back: 'Back',
+  next: 'Next',
+  step: (n, total) => `Step ${n} of ${total}`,
+  done: 'Done! Your cube is solved.',
+
+  turn: (face, how) => `Turn ${face}${how}`,
+  half: ' halfway',
+  halfTurn: 'Half turn',
+  quarterTurn: 'Quarter turn',
+  face: {
+    U: 'the top',
+    R: 'the right side',
+    F: 'the front',
+    D: 'the bottom',
+    L: 'the left side',
+    B: 'the back',
+  },
+  direction: {
+    U: [' to the left', ' to the right'],
+    R: [' up', ' down'],
+    F: [' clockwise', ' counterclockwise'],
+    D: [' to the right', ' to the left'],
+    L: [' down', ' up'],
+    B: [', its top edge moves left', ', its top edge moves right'],
+  },
+};

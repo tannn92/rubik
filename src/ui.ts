@@ -1,3 +1,5 @@
+import { t } from './i18n';
+
 type Props = Partial<Record<string, string | boolean | ((e: Event) => void)>>;
 
 /** Tạo phần tử DOM. Thuộc tính có giá trị hàm được gắn làm trình xử lý sự kiện. */
@@ -21,13 +23,13 @@ export function restartDialog(detail: string, onRestart: () => void): HTMLDialog
   const dialog = el(
     'dialog',
     {},
-    el('h2', {}, 'Chụp lại cả 6 mặt?'),
+    el('h2', {}, t.restartTitle),
     el('p', {}, detail),
     el(
       'div',
       { class: 'actions' },
-      button('Hủy', 'btn secondary', () => dialog.close()),
-      button('Chụp lại khối', 'btn primary', onRestart),
+      button(t.cancel, 'btn secondary', () => dialog.close()),
+      button(t.restartConfirm, 'btn primary', onRestart),
     ),
   );
   return dialog;

@@ -1,7 +1,9 @@
 import { isCameraEnded, isCameraLive, openCamera, resume, type CameraError } from '../camera/camera';
 import { cropSquare, frameInCover, frameInPhoto, panAndZoom, type Frame, type PhotoView } from '../camera/photo';
-import { COLOR_NAME, FACES, type Face } from '../cube/types';
+import { FACES, type Face } from '../cube/types';
 import { CubeView } from '../guide/cubeView';
+import { t } from '../i18n';
+import { IS_NATIVE } from '../platform';
 import { button, el, restartDialog } from '../ui';
 import type { FaceSamples } from '../vision/classify';
 import type { Rgb } from '../vision/color';
@@ -9,9 +11,8 @@ import { sampleFace } from '../vision/sample';
 import { CAPTURE_ORDER } from './order';
 
 const CAMERA_MESSAGE: Record<CameraError, string> = {
-  denied:
-    'App chưa được dùng camera. Bấm Thử lại camera rồi chọn Cho phép. Nếu máy không hỏi: trên iPhone, mở Cài đặt, Ứng dụng, Safari, Camera; trên Android, giữ biểu tượng app, mở Thông tin ứng dụng, Quyền. Bạn cũng có thể chọn ảnh có sẵn.',
-  unavailable: 'Không mở được camera trên máy này. Hãy thử lại hoặc chọn ảnh có sẵn.',
+  denied: IS_NATIVE ? t.cameraDeniedApp : t.cameraDeniedWeb,
+  unavailable: t.cameraUnavailable,
 };
 
 /** Khối xám, chỉ các ô tâm có màu: tâm là thứ duy nhất chắc chắn đúng với khối của người dùng. */
@@ -56,25 +57,25 @@ export function captureScreen(root: HTMLElement, o: Options): () => void {
     'div',
     { class: 'camera-error', role: 'alert' },
     alertText,
-    button('Thử lại camera', 'btn secondary', () => void startCamera()),
+    button(t.retryCamera, 'btn secondary', () => void startCamera()),
   );
   const hint = el('p', { class: 'hint', role: 'status' });
   const stage = el('div', { class: 'stage' }, video, photo, frame, alert, hint);
   const file = el('input', { type: 'file', accept: 'image/*', hidden: true, change: () => void loadPhoto() });
 
-  const pick = button('Chọn ảnh', 'btn secondary', () => file.click());
-  const shutter = button('', 'shutter', takeShot, { 'aria-label': 'Chụp' });
+  const pick = button(t.pickPhoto, 'btn secondary', () => file.click());
+  const shutter = button('', 'shutter', takeShot, { 'aria-label': t.shutter });
   const spacer = o.onCancel
-    ? button('Quay lại', 'btn secondary', o.onCancel)
+    ? button(t.goBack, 'btn secondary', o.onCancel)
     : el('span', { class: 'spacer' });
   const back = button('', 'btn secondary', backToCamera);
-  const use = button('Dùng ảnh này', 'btn primary', accept);
+  const use = button(t.usePhoto, 'btn primary', accept);
   const updateShutter = () => (shutter.disabled = !video.videoWidth || !isCameraLive(video));
   video.addEventListener('loadedmetadata', updateShutter);
   video.addEventListener('emptied', updateShutter);
   updateShutter();
-  const dialog = restartDialog('Các mặt đã chụp sẽ bị bỏ.', o.onRestart);
-  const restart = button('Chụp lại từ đầu', 'link restart', () => dialog.showModal());
+  const dialog = restartDialog(t.restartCapture, o.onRestart);
+  const restart = button(t.startOver, 'link restart', () => dialog.showModal());
   root.replaceChildren(
     el(
       'main',
@@ -91,9 +92,9 @@ export function captureScreen(root: HTMLElement, o: Options): () => void {
   function showStep(): void {
     const { face, up } = queue[0];
     title.textContent = o.only
-      ? `Chụp lại mặt ${COLOR_NAME[face]}`
-      : `Mặt ${CAPTURE_ORDER.length - queue.length + 1} trên ${CAPTURE_ORDER.length}`;
-    hold.textContent = `Tâm ${COLOR_NAME[face]}, mặt ${COLOR_NAME[up]} ở trên`;
+      ? t.retakeFace(t.color[face])
+      : t.faceOf(CAPTURE_ORDER.length - queue.length + 1, CAPTURE_ORDER.length);
+    hold.textContent = t.holdFace(t.color[face], t.color[up]);
     restart.hidden = !!o.only || queue.length === CAPTURE_ORDER.length;
     cube.showFace(face, up);
     setMode('camera');
@@ -109,12 +110,12 @@ export function captureScreen(root: HTMLElement, o: Options): () => void {
     frame.hidden = noCamera;
     alert.hidden = !noCamera;
     hint.hidden = noCamera;
-    hint.textContent = mode === 'photo' ? 'Kéo và phóng ảnh cho khối vừa khung' : 'Đặt khối rubik vừa khung';
+    hint.textContent = mode === 'photo' ? t.fitPhoto : t.fitCube;
     pick.hidden = !live;
     shutter.hidden = !live || cameraFailed;
     spacer.hidden = !live;
     back.hidden = use.hidden = live;
-    back.textContent = mode === 'photo' ? 'Hủy' : 'Chụp lại';
+    back.textContent = mode === 'photo' ? t.cancel : t.retake;
     if (mode !== 'photo') stopPan();
     if (live) resume(video);
     updateShutter();
@@ -146,7 +147,7 @@ export function captureScreen(root: HTMLElement, o: Options): () => void {
     try {
       await photo.decode();
     } catch {
-      hint.textContent = 'Không đọc được ảnh này. Hãy chọn ảnh khác.';
+      hint.textContent = t.badPhoto;
       hint.hidden = false;
       return;
     }

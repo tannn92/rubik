@@ -1,6 +1,7 @@
-import { COLOR_HEX, COLOR_NAME, FACES, type Face, type Move } from '../cube/types';
+import { COLOR_HEX, FACES, type Face, type Move } from '../cube/types';
 import { validate, type Validation } from '../cube/validate';
 import { solveInWorker } from '../solver/client';
+import { t } from '../i18n';
 import { button, el, restartDialog } from '../ui';
 
 interface Options {
@@ -14,17 +15,17 @@ interface Options {
   onExport?(state: string): void;
 }
 
-const names = (faces: Face[]) => faces.map((f) => COLOR_NAME[f]).join(', ');
+const names = (faces: Face[]) => faces.map((f) => t.color[f]).join(', ');
 
 function problem(v: Validation): string | null {
-  if (v.ok) return v.solved ? 'Khối này đã đủ 6 mặt rồi.' : null;
+  if (v.ok) return v.solved ? t.alreadySolved : null;
   switch (v.kind) {
     case 'count':
-      return `Thừa màu ${names(v.over)}, thiếu màu ${names(v.under)}. Mỗi màu phải đủ 9 ô.`;
+      return t.wrongCount(names(v.over), names(v.under));
     case 'piece':
-      return 'Các ô được đánh dấu không khớp với khối thật. Kiểm tra lại màu, hoặc chụp lại nếu có mặt bị cầm sai chiều.';
+      return t.wrongPiece;
     case 'unsolvable':
-      return 'Khối này không giải được. Kiểm tra lại màu; nếu màu đã đúng thì khối từng bị tháo và lắp sai.';
+      return t.unsolvable;
   }
 }
 
@@ -37,7 +38,7 @@ export function reviewScreen(root: HTMLElement, o: Options): () => void {
     i % 9 === 4
       ? button('↻', 'sticker center', () => o.onRetake(FACES[(i - 4) / 9]), {
           'data-sticker': String(i),
-          'aria-label': `Chụp lại mặt ${COLOR_NAME[state[i] as Face]}`,
+          'aria-label': t.retakeFace(t.color[state[i] as Face]),
         })
       : el('button', { type: 'button', class: 'sticker', 'data-sticker': String(i), click: () => select(i) }),
   );
@@ -47,29 +48,29 @@ export function reviewScreen(root: HTMLElement, o: Options): () => void {
     ...FACES.map((f, g) => el('div', { class: `face face-${f}` }, ...stickers.slice(g * 9, g * 9 + 9))),
   );
   const palette = FACES.map((f) => {
-    const b = el('button', { type: 'button', class: 'swatch', 'aria-label': COLOR_NAME[f], click: () => paint(f) });
+    const b = el('button', { type: 'button', class: 'swatch', 'aria-label': t.color[f], click: () => paint(f) });
     b.style.background = COLOR_HEX[f];
     return b;
   });
   const message = el('p', { class: 'message', role: 'alert' });
   let solved = false;
-  const solveButton = button('Tìm lời giải', 'btn primary', () => (solved ? o.onRestart() : void solve()));
-  const dialog = restartDialog('Màu của cả 6 mặt đang có sẽ bị bỏ.', o.onRestart);
+  const solveButton = button(t.findSolution, 'btn primary', () => (solved ? o.onRestart() : void solve()));
+  const dialog = restartDialog(t.restartReview, o.onRestart);
   const main = el(
     'main',
     { class: 'screen review' },
     el(
       'header',
       {},
-      el('h1', {}, 'Màu đã đúng chưa?'),
-      el('p', { class: 'muted' }, 'Chạm vào ô sai rồi chọn màu đúng. Chạm ô giữa để chụp lại cả mặt.'),
-      button('Chụp lại từ đầu', 'link', () => dialog.showModal()),
+      el('h1', {}, t.reviewTitle),
+      el('p', { class: 'muted' }, t.reviewHelp),
+      button(t.startOver, 'link', () => dialog.showModal()),
     ),
-    el('div', { class: 'body' }, net, el('div', { class: 'palette', role: 'group', 'aria-label': 'Chọn màu' }, ...palette), message),
+    el('div', { class: 'body' }, net, el('div', { class: 'palette', role: 'group', 'aria-label': t.pickColor }, ...palette), message),
     el(
       'footer',
       {},
-      ...(o.onExport ? [button('Lưu mẫu', 'btn secondary', () => o.onExport!(state))] : []),
+      ...(o.onExport ? [button(t.saveSample, 'btn secondary', () => o.onExport!(state))] : []),
       solveButton,
     ),
     dialog,
@@ -85,7 +86,7 @@ export function reviewScreen(root: HTMLElement, o: Options): () => void {
       s.classList.toggle('selected', i === selected);
       s.classList.toggle('uncertain', uncertain.includes(i));
       if (i % 9 !== 4) {
-        s.setAttribute('aria-label', `Ô ${COLOR_NAME[f]}${uncertain.includes(i) ? ', chưa chắc' : ''}`);
+        s.setAttribute('aria-label', uncertain.includes(i) ? t.stickerUnsure(t.color[f]) : t.sticker(t.color[f]));
       }
     });
     palette.forEach((b) => (b.disabled = selected === null));
@@ -108,7 +109,7 @@ export function reviewScreen(root: HTMLElement, o: Options): () => void {
     selected = null;
     message.textContent = '';
     solved = false;
-    solveButton.textContent = 'Tìm lời giải';
+    solveButton.textContent = t.findSolution;
     mark([]);
     render();
     o.onEdit(state, uncertain);
@@ -120,19 +121,19 @@ export function reviewScreen(root: HTMLElement, o: Options): () => void {
     const text = problem(v);
     message.textContent = text ?? '';
     solved = v.ok && v.solved;
-    solveButton.textContent = solved ? 'Giải khối khác' : 'Tìm lời giải';
+    solveButton.textContent = solved ? t.solveAnother : t.findSolution;
     if (text) return;
 
     main.inert = true;
-    solveButton.textContent = 'Đang tìm lời giải…';
+    solveButton.textContent = t.finding;
     try {
       const moves = await solveInWorker(state);
       if (!disposed) o.onSolved(moves);
     } catch {
       if (disposed) return;
       main.inert = false;
-      message.textContent = 'Chưa tìm được lời giải. Màu bạn nhập vẫn còn.';
-      solveButton.textContent = 'Thử lại';
+      message.textContent = t.noSolution;
+      solveButton.textContent = t.tryAgain;
     }
   }
 
