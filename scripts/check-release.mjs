@@ -8,7 +8,9 @@ const TRIAL_UNITS = { ios: ['2934735716', '4411468910'], android: ['6300978111',
 export function releaseProblems({ bundle, nativeConfig, platform }) {
   const accounts = (text, mark) => [...text.matchAll(new RegExp(`(ca-app-pub-\\d{16})${mark}\\d+`, 'g'))].map((m) => m[1]);
   const units = accounts(bundle, '/');
-  const apps = accounts(nativeConfig, '~');
+  // File của Xcode chứa cả Debug lẫn Release; chỉ bản Release được phát hành.
+  const debug = /ADMOB_APP_ID = "[^"]*";(?:(?!ADMOB_APP_ID)[\s\S])*?name = Debug;/g;
+  const apps = accounts(nativeConfig.replace(debug, ''), '~');
   if (!apps.length) return ['Không thấy mã app AdMob trong cấu hình.'];
   if (TRIAL_UNITS[platform].some((id) => bundle.includes(`${TRIAL}/${id}`))) return ['Bản build còn dùng mã quảng cáo thử.'];
   if (apps.includes(TRIAL)) return ['Cấu hình còn dùng mã app AdMob thử.'];

@@ -18,3 +18,10 @@ test('thiếu mã hoặc lẫn hai tài khoản thì chặn', () => {
   expect(releaseProblems({ ...good, bundle: '' })).toHaveLength(1);
   expect(releaseProblems({ ...good, nativeConfig: 'ca-app-pub-9999999999999999~1' })).toHaveLength(1);
 });
+test('iOS: chỉ xét mã của cấu hình Release, bỏ qua Debug', () => {
+  const block = (id: string, name: string) => `/* ${name} */ = {\n buildSettings = {\n ADMOB_APP_ID = "${id}";\n };\n name = ${name};\n};\n`;
+  const trial = 'ca-app-pub-3940256099942544~1458002511';
+  const pbx = (debug: string, release: string) => block(debug, 'Debug') + block(release, 'Release');
+  expect(releaseProblems({ ...good, nativeConfig: pbx(trial, `${real}~333`) })).toEqual([]);
+  expect(releaseProblems({ ...good, nativeConfig: pbx(`${real}~333`, trial) })).toHaveLength(1);
+});

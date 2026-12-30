@@ -1,4 +1,4 @@
-/** Mã quảng cáo thử của Google. Bản phát hành thay bằng mã thật qua `.env.native.local`. */
+/** Mã quảng cáo thử của Google. `npm run build:release` thay bằng mã thật trong `release.env`. */
 const env = import.meta.env;
 
 export const AD_UNITS = {

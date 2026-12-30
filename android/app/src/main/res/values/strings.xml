@@ -4,6 +4,5 @@
     <string name="title_activity_main">Cube Rescue</string>
     <string name="package_name">com.tannn92.cuberescue</string>
     <string name="custom_url_scheme">com.tannn92.cuberescue</string>
-    <!-- Mã thử của Google; thay bằng mã thật khi phát hành. -->
-    <string name="admob_app_id">ca-app-pub-3940256099942544~3347511713</string>
+    <string name="admob_app_id">ca-app-pub-6353983930739453~4931930180</string>
 </resources>
